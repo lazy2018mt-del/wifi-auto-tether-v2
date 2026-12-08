@@ -11,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,6 +47,8 @@ fun ConfigScreen() {
     val scope = rememberCoroutineScope()
 
     var ssidInput by remember { mutableStateOf(prefs.targetSsid) }
+    var hotspotSsidInput by remember { mutableStateOf(prefs.hotspotSsid) }
+    var hotspotPassInput by remember { mutableStateOf(prefs.hotspotPassword) }
     var vpnPkgInput by remember { mutableStateOf(prefs.vpnPackage) }
     var vpnTileInput by remember { mutableStateOf(prefs.vpnTileComponent) }
     var isRunning by remember { mutableStateOf(prefs.serviceEnabled) }
@@ -67,6 +71,7 @@ fun ConfigScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -98,6 +103,22 @@ fun ConfigScreen() {
         ) {
             Text("一键获取当前连接的 Wi-Fi 名称")
         }
+
+        // 热点名称与密码
+        OutlinedTextField(
+            value = hotspotSsidInput,
+            onValueChange = { hotspotSsidInput = it },
+            label = { Text("启动的热点名称 (SSID)") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = hotspotPassInput,
+            onValueChange = { hotspotPassInput = it },
+            label = { Text("启动的热点密码（至少 8 位）") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
 
         ExposedDropdownMenuBox(
             expanded = pkgMenuExpanded,
@@ -200,7 +221,14 @@ fun ConfigScreen() {
         ) {
             Button(
                 onClick = {
+                    val cleanPass = hotspotPassInput.trim()
+                    if (cleanPass.length < 8) {
+                        Toast.makeText(context, "WPA2 热点密码至少需要 8 位", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
                     prefs.targetSsid = ssidInput.trim()
+                    prefs.hotspotSsid = hotspotSsidInput.trim().ifEmpty { "AP" }
+                    prefs.hotspotPassword = cleanPass
                     prefs.vpnPackage = vpnPkgInput.trim()
                     prefs.vpnTileComponent = vpnTileInput.trim()
                     prefs.addSavedPackage(vpnPkgInput)
