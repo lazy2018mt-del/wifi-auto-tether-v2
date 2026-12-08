@@ -19,6 +19,7 @@ class WifiMonitorService : Service() {
     private lateinit var connectivityManager: ConnectivityManager
     private lateinit var prefs: PrefsManager
     private var isTriggeredByTargetWifi = false
+    private var keepAliveJob: Job? = null
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
@@ -41,7 +42,28 @@ class WifiMonitorService : Service() {
             .build()
         connectivityManager.registerNetworkCallback(request, networkCallback)
 
+        startKeepAliveLoop()
         checkWifiState()
+    }
+
+    private fun startKeepAliveLoop() {
+        keepAliveJob?.cancel()
+        keepAliveJob = scope.launch {
+            while (isActive) {
+                delay(30_000L)
+                if (isTriggeredByTargetWifi) {
+                    val targetSsid = prefs.targetSsid.trim()
+                    val currentSsid = RootHelper.getCurrentWifiSsid()
+                    if (targetSsid.isNotEmpty() && currentSsid == targetSsid) {
+                        if (!RootHelper.isHotspotActive()) {
+                            RootHelper.setHotspotEnabled(true, prefs.hotspotSsid, prefs.hotspotPassword)
+                            val vpnStatus = if (RootHelper.isVpnActive()) "VPN已连上" else "VPN未检测到"
+                            updateNotification("已重新拉起热点（$targetSsid），$vpnStatus")
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun checkWifiState() {
@@ -104,6 +126,7 @@ class WifiMonitorService : Service() {
     }
 
     override fun onDestroy() {
+        keepAliveJob?.cancel()
         connectivityManager.unregisterNetworkCallback(networkCallback)
         scope.cancel()
         super.onDestroy()
