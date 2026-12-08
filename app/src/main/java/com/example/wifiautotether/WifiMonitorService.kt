@@ -55,7 +55,7 @@ class WifiMonitorService : Service() {
                 if (!isTriggeredByTargetWifi) {
                     isTriggeredByTargetWifi = true
                     updateNotification("已连接 $targetSsid：正在开启热点和 VPN...")
-                    RootHelper.setHotspotEnabled(true)
+                    RootHelper.setHotspotEnabled(true, prefs.hotspotSsid, prefs.hotspotPassword)
                     delay(1200)
                     RootHelper.setVpnEnabled(true, prefs.vpnPackage, prefs.vpnTileComponent)
                     delay(1500)
