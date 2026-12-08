@@ -50,16 +50,38 @@ object RootHelper {
         return ifconfig.contains("tun0:") || ifconfig.contains("wg0:")
     }
 
+    fun isHotspotActive(): Boolean {
+        val status = execRoot("cmd wifi status")
+        if (status.contains("SoftAp", ignoreCase = true) || status.contains("tethered", ignoreCase = true)) {
+            return true
+        }
+        val ifaddr = execRoot("ip addr show")
+        return ifaddr.contains("wlan1:") || ifaddr.contains("ap0:") || ifaddr.contains("swlan0:")
+    }
+
     /**
-     * 按传入的热点名称和密码开启热点（WPA2 密码至少 8 位）
+     * 按传入的热点名称和密码开启热点（WPA2 密码至少 8 位），并尽量关闭无设备自动休眠
      */
     fun setHotspotEnabled(enable: Boolean, ssid: String = "AP", password: String = "12345678") {
         if (enable) {
             val cleanSsid = ssid.trim().ifEmpty { "AP" }
             val cleanPass = password.trim().let { if (it.length >= 8) it else "12345678" }
-            execRoot("cmd wifi start-softap $cleanSsid wpa2 $cleanPass")
+            execRoot(
+                "settings put global soft_ap_timeout_enabled 0 2>/dev/null || true",
+                "settings put system soft_ap_timeout_enabled 0 2>/dev/null || true",
+                "cmd wifi start-softap $cleanSsid wpa2 $cleanPass"
+            )
         } else {
             execRoot("cmd wifi stop-softap")
+        }
+    }
+
+    /**
+     * 如果热点被系统自动关掉，重新拉起
+     */
+    fun ensureHotspotAlive(ssid: String, password: String) {
+        if (!isHotspotActive()) {
+            setHotspotEnabled(true, ssid, password)
         }
     }
 
