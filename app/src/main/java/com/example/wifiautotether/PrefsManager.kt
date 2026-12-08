@@ -9,6 +9,14 @@ class PrefsManager(context: Context) {
         get() = prefs.getString("target_ssid", "") ?: ""
         set(value) = prefs.edit().putString("target_ssid", value).apply()
 
+    var hotspotSsid: String
+        get() = prefs.getString("hotspot_ssid", "AIS") ?: "AIS"
+        set(value) = prefs.edit().putString("hotspot_ssid", value).apply()
+
+    var hotspotPassword: String
+        get() = prefs.getString("hotspot_password", "99999999") ?: "99999999"
+        set(value) = prefs.edit().putString("hotspot_password", value).apply()
+
     var vpnPackage: String
         get() = prefs.getString("vpn_package", "com.follow.clash") ?: "com.follow.clash"
         set(value) = prefs.edit().putString("vpn_package", value).apply()
