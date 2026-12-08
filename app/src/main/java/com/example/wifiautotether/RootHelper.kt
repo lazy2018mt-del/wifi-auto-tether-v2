@@ -50,9 +50,14 @@ object RootHelper {
         return ifconfig.contains("tun0:") || ifconfig.contains("wg0:")
     }
 
-    fun setHotspotEnabled(enable: Boolean) {
+    /**
+     * 按传入的热点名称和密码开启热点（WPA2 密码至少 8 位）
+     */
+    fun setHotspotEnabled(enable: Boolean, ssid: String = "AP", password: String = "12345678") {
         if (enable) {
-            execRoot("cmd wifi start-softap AP wpa2 12345678")
+            val cleanSsid = ssid.trim().ifEmpty { "AP" }
+            val cleanPass = password.trim().let { if (it.length >= 8) it else "12345678" }
+            execRoot("cmd wifi start-softap $cleanSsid wpa2 $cleanPass")
         } else {
             execRoot("cmd wifi stop-softap")
         }
