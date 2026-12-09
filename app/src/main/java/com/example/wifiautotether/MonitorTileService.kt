@@ -16,8 +16,8 @@ class MonitorTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val currentlyRunning = isServiceRunning(MonitorService::class.java)
-        val serviceIntent = Intent(this, MonitorService::class.java)
+        val currentlyRunning = isServiceRunning(WifiMonitorService::class.java)
+        val serviceIntent = Intent(this, WifiMonitorService::class.java)
 
         if (currentlyRunning) {
             stopService(serviceIntent)
@@ -36,7 +36,7 @@ class MonitorTileService : TileService() {
 
     private fun refreshTileState() {
         val tile = qsTile ?: return
-        val running = isServiceRunning(MonitorService::class.java)
+        val running = isServiceRunning(WifiMonitorService::class.java)
         tile.state = if (running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = "Wi-Fi 热点监控"
         tile.subtitle = if (running) "监控中" else "已停止"
