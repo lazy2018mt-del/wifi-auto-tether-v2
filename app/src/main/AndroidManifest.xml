@@ -29,5 +29,17 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <service
+            android:name=".MonitorTileService"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@android:drawable/ic_popup_sync"
+            android:label="Wi-Fi 热点监控"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
     </application>
 </manifest>
